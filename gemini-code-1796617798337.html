@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AFI-30: una autoevaluación de fluidez en inteligencia artificial / A field guide to AI fluency.">
+<meta name="theme-color" content="#f4f0e6">
+<title>AFI-30 — AI Fluency Index</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap');
+
+:root {
+  --bg: #f4f0e6;
+  --panel: #ebe5d8;
+  --panel2: #e7dfd0;
+  --ink: #252b27;
+  --muted: #68716a;
+  --line: #c9c5b9;
+  --acid: #e45c43;
+  --cyan: #416d85;
+  --orange: #e9bd4d;
+  --radius: 2px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 'DM Sans', Arial, sans-serif;
+  background-image: radial-gradient(#b6ae9c 0.45px, transparent 0.45px);
+  background-size: 7px 7px;
+}
+button { font: inherit; }
+.wrap { width: min(100% - 44px, 1080px); margin: auto; }
+
+/* Header & Language Toggle */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 19px 0;
+  border-bottom: 1px solid var(--ink);
+  gap: 12px;
+}
+.brand { font: 500 12px 'DM Mono', monospace; letter-spacing: .06em; }
+.brand span, .eyebrow, .dim-name, .footer a { color: var(--acid); }
+.top-right { display: flex; align-items: center; gap: 16px; }
+.tag, .counter { font: 11px 'DM Mono', monospace; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+.lang-toggle {
+  display: inline-flex;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--panel);
+}
+.lang-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 11px 'DM Mono', monospace;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: .15s;
+}
+.lang-toggle button.active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Hero */
+.hero {
+  position: relative;
+  padding: 78px 0 65px;
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 32px;
+  align-items: center;
+}
+.eyebrow { font: 11px 'DM Mono', monospace; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; }
+.hero h1, .result-head h2 {
+  font: 600 clamp(54px, 8vw, 96px)/.92 'Fraunces', Georgia, serif;
+  letter-spacing: -.06em;
+  margin: 20px 0 24px;
+  max-width: 720px;
+}
+.hero h1 em, .result-head h2 span { font-style: italic; color: var(--cyan); }
+.lead { font-size: 18px; line-height: 1.55; color: #4d5750; max-width: 560px; }
+.hero-note {
+  background: transparent;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 22px 0;
+}
+.hero-note strong { display: block; font: 600 34px 'Fraunces', Georgia, serif; color: var(--acid); letter-spacing: -.04em; }
+.hero-note b { display: block; font: 600 17px 'Fraunces', Georgia, serif; margin-top: 2px; }
+.hero-note p { margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+.hero:after {
+  content: '✳';
+  position: absolute;
+  right: 2%;
+  top: 12%;
+  font: 64px 'Fraunces', serif;
+  color: var(--acid);
+  transform: rotate(14deg);
+  pointer-events: none;
+  opacity: .85;
+}
+
+/* Buttons & Intro Grid */
+.actions { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+.btn { border-radius: var(--radius); padding: 14px 22px; font-weight: 700; cursor: pointer; transition: .18s; }
+.btn-primary { border: 0; background: var(--acid); color: #fff; box-shadow: 4px 4px 0 var(--ink); padding: 15px 22px; }
+.btn-primary:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn-ghost:hover:not(:disabled) { background: var(--panel2); border-color: var(--ink); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+
+.intro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--ink);
+  padding: 0 0 70px;
+}
+.mini { padding: 18px 18px 18px 0; border-bottom: 1px solid var(--line); }
+.mini:nth-child(3n+2), .mini:nth-child(3n+3) { padding-left: 18px; border-left: 1px solid var(--line); }
+.mini b { display: block; font: 600 19px 'Fraunces', Georgia, serif; margin-bottom: 4px; }
+.mini span { font-size: 13px; color: var(--muted); display: block; }
+
+/* Quiz */
+main { padding-bottom: 70px; }
+.quiz-shell {
+  display: none;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 28px 0 35px;
+}
+.quiz-shell.active { display: block; }
+.quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 14px; font: 11px 'DM Mono', monospace; }
+.dim-name { font-weight: 500; letter-spacing: .08em; }
+.progress { height: 3px; background: #d7d1c4; overflow: hidden; margin: 18px 0 40px; }
+.progress > div { height: 100%; width: 0; background: var(--acid); transition: width .25s; }
+.question { font: 600 clamp(28px, 4vw, 42px)/1.12 'Fraunces', Georgia, serif; letter-spacing: -.04em; max-width: 820px; margin: 0 0 28px; }
+.scale-hint { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 84px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ink);
+  transition: .15s;
+}
+.answer:hover { border-color: var(--ink); background: var(--panel); }
+.answer.selected { border: 1.5px solid var(--acid); background: #eee6d8; box-shadow: 3px 3px 0 var(--acid); }
+.num {
+  width: 27px; height: 27px; flex: 0 0 27px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line);
+  color: var(--acid);
+  font: 500 13px 'DM Mono', monospace;
+}
+.answer.selected .num { background: var(--acid); color: #fff; border-color: var(--acid); }
+.answer strong { display: block; font: 600 15px 'DM Sans', sans-serif; }
+.answer small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; }
+
+/* Results */
+.result { display: none; }
+.result.active { display: block; }
+.result-head { padding: 40px 0 25px; }
+.result-head .eyebrow { margin-bottom: 12px; }
+.result-head h2 { font-size: clamp(48px, 7vw, 80px); margin: 0 0 18px; }
+.result-summary { color: #505a52; font-size: 18px; max-width: 720px; }
+.scorecard { display: grid; grid-template-columns: .75fr 1.25fr; gap: 30px; margin: 25px 0; }
+.score-big, .dimension-card { border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 22px 0; }
+.score-big small { font: 10px 'DM Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .13em; }
+.score-big strong { display: block; font: 600 88px/.95 'Fraunces', Georgia, serif; color: var(--acid); letter-spacing: -.06em; margin: 8px 0; }
+.score-big .level { font: 600 23px 'Fraunces', Georgia, serif; color: var(--ink); }
+.score-big p { color: var(--muted); font-size: 13px; margin-top: 10px; }
+.dimension-card h3, .interpretation h3 { font: 600 22px 'Fraunces', Georgia, serif; margin: 0 0 18px; }
+.bar-row { margin: 15px 0; }
+.bar-label { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; margin-bottom: 6px; }
+.bar-label span:last-child { color: var(--acid); font: 500 13px 'DM Mono', monospace; }
+.bar { height: 5px; background: #ded8cb; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--cyan); }
+.interpretation { background: var(--panel); border-left: 4px solid var(--cyan); padding: 22px 25px; margin: 15px 0; }
+.interpretation p { color: #4e584f; margin: 0; }
+.caveat { font-size: 12px; color: var(--muted); margin-top: 20px; }
+.result-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0; }
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--ink);
+  padding: 25px 0 40px;
+  font: 11px 'DM Mono', monospace;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.footer a { text-decoration: none; }
+
+@media(max-width: 700px) {
+  .wrap { width: min(100% - 30px, 1080px); }
+  .hero { grid-template-columns: 1fr; padding-top: 55px; gap: 20px; }
+  .hero:after { right: 3%; top: 6%; font-size: 45px; }
+  .intro-grid { grid-template-columns: 1fr 1fr; }
+  .mini:nth-child(3n+2), .mini:nth-child(3n+3) { padding-left: 0; border-left: 0; }
+  .mini:nth-child(even) { padding-left: 15px; border-left: 1px solid var(--line); }
+  .answers { grid-template-columns: 1fr; }
+  .scorecard { grid-template-columns: 1fr; }
+  .tag { display: none; }
+}
+
+@media print {
+  body { background: white; background-image: none; }
+  .top, .hero, .intro-grid, .quiz-shell, .result-actions, .footer { display: none !important; }
+  .result { display: block !important; }
+  .score-big, .dimension-card, .interpretation { background: white; border: 1px solid #ccc; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" id="ui-brand">AFI<span>—</span>30 / BITÁCORA</div>
+    <div class="top-right">
+      <div class="tag" id="ui-tag">Índice exploratorio · 2026</div>
+      <div class="lang-toggle" role="group" aria-label="Selector de idioma / Language selector">
+        <button type="button" id="btn-es" class="active">ES</button>
+        <button type="button" id="btn-en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div>
+      <div class="eyebrow" id="ui-eyebrow">Guía de campo para trabajar con inteligencia artificial</div>
+      <h1 id="ui-hero-title">La fluidez es<br>más que<br><em>el prompt.</em></h1>
+      <p class="lead" id="ui-lead">Treinta preguntas para mirar más allá de la familiaridad con herramientas. Explora cómo diriges los modelos, cuestionas sus respuestas, colaboras con ellos y conviertes ideas en sistemas funcionales.</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="start">Iniciar autoevaluación ↗</button>
+        <button class="btn btn-ghost" id="about">Explorar las seis dimensiones</button>
+      </div>
+    </div>
+    <aside class="hero-note">
+      <strong>10′</strong>
+      <b id="ui-note-title">Una breve reflexión, hecha con honestidad</b>
+      <p id="ui-note-desc">Responde según lo que puedes hacer de forma consistente hoy, no lo que planeas aprender mañana.</p>
+    </aside>
+  </section>
+
+  <section class="intro-grid" id="intro-grid"></section>
+
+  <main>
+    <section class="quiz-shell" id="quiz">
+      <div class="quiz-top">
+        <span class="counter" id="counter">PREGUNTA 01 / 30</span>
+        <span class="dim-name" id="dimension">COMUNICACIÓN</span>
+      </div>
+      <div class="progress"><div id="progressbar"></div></div>
+      <h2 class="question" id="question"></h2>
+      <div class="scale-hint" id="ui-scale-hint">Elige la afirmación que mejor describa tu práctica actual y repetible.</div>
+      <div class="answers" id="answers"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" id="prev">← Anterior</button>
+        <button class="btn btn-primary" id="next" disabled>Siguiente pregunta →</button>
+      </div>
+    </section>
+
+    <section class="result" id="result">
+      <div class="result-head">
+        <div class="eyebrow" id="ui-res-eyebrow">Tus notas de campo / AFI-30</div>
+        <h2 id="result-title">Tu perfil de<br><span>fluidez en IA.</span></h2>
+        <p class="result-summary" id="result-summary"></p>
+      </div>
+      <div class="scorecard">
+        <div class="score-big">
+          <small id="ui-overall-label">Índice general</small>
+          <strong id="score">—</strong>
+          <div class="level" id="level">—</div>
+          <p id="ui-score-desc">Promedio de 30 respuestas autorreportadas, en una escala del 1 al 5.</p>
+        </div>
+        <div class="dimension-card">
+          <h3 id="ui-six-dims">Seis dimensiones</h3>
+          <div id="bars"></div>
+        </div>
+      </div>
+      <div class="interpretation">
+        <h3 id="ui-interp-title">¿Qué puede decirte este resultado?</h3>
+        <p id="reading"></p>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="copy">Copiar mi resultado ↗</button>
+        <button class="btn btn-ghost" id="print">Imprimir / guardar PDF</button>
+        <button class="btn btn-ghost" id="restart">Comenzar de nuevo</button>
+      </div>
+      <p class="caveat" id="ui-caveat">AFI-30 es una autoevaluación exploratoria, no un instrumento psicométrico validado, una credencial profesional ni una prueba de contratación. Los puntajes reflejan prácticas autorreportadas, no desempeño observado de forma independiente. Usa el resultado como punto de partida para la reflexión; se requieren tareas prácticas y evidencia para sustentar niveles avanzados.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="ui-footer-left">AFI-30 · Un marco de evaluación independiente</span>
+    <span><span id="ui-footer-right">Recurso abierto ·</span> <a href="https://llor-ch.github.io/portfolio/" target="_blank" rel="noopener">Jorge Spinoza / Portfolio</a></span>
+  </footer>
+</div>
+
+<script>
+const i18n = {
+  es: {
+    brand: 'AFI<span>—</span>30 / BITÁCORA',
+    tag: 'Índice exploratorio · 2026',
+    eyebrow: 'Guía de campo para trabajar con inteligencia artificial',
+    heroTitle: 'La fluidez es<br>más que<br><em>el prompt.</em>',
+    lead: 'Treinta preguntas para mirar más allá de la familiaridad con herramientas. Explora cómo diriges los modelos, cuestionas sus respuestas, colaboras con ellos y conviertes ideas en sistemas funcionales.',
+    start: 'Iniciar autoevaluación ↗',
+    about: 'Explorar las seis dimensiones',
+    noteTitle: 'Una breve reflexión, hecha con honestidad',
+    noteDesc: 'Responde según lo que puedes hacer de forma consistente hoy, no lo que planeas aprender mañana.',
+    minis: [
+      ['01 / LENGUAJE', 'Da dirección, contexto, restricciones y retroalimentación útil a los modelos.'],
+      ['02 / CRITERIO', 'Verifica afirmaciones, reconoce la incertidumbre y decide qué merece confianza.'],
+      ['03 / ALIANZA', 'Combina el juicio humano con la capacidad de la máquina manteniendo clara la responsabilidad.'],
+      ['04 / SISTEMAS', 'Traduce problemas reales en flujos de trabajo útiles antes de elegir una herramienta.'],
+      ['05 / PERSPECTIVA', 'Piensa estratégicamente sobre capacidades, límites, ética y cambio organizacional.'],
+      ['06 / PRÁCTICA', 'Convierte un proceso útil en algo repetible, medible y mantenible.']
+    ],
+    qCounter: (n) => `PREGUNTA ${String(n).padStart(2, '0')} / 30`,
+    scaleHint: 'Elige la afirmación que mejor describa tu práctica actual y repetible.',
+    prev: '← Anterior',
+    next: 'Siguiente pregunta →',
+    viewResults: 'Ver mis resultados ↗',
+    resEyebrow: 'Tus notas de campo / AFI-30',
+    resTitle: 'Tu perfil de<br><span>fluidez en IA.</span>',
+    overallLabel: 'Índice general',
+    scoreDesc: 'Promedio de 30 respuestas autorreportadas, en una escala del 1 al 5.',
+    sixDims: 'Seis dimensiones',
+    interpTitle: '¿Qué puede decirte este resultado?',
+    copy: 'Copiar mi resultado ↗',
+    copied: 'Copiado ✓',
+    copyFallback: 'Selecciona y copia desde la vista de impresión',
+    print: 'Imprimir / guardar PDF',
+    restart: 'Comenzar de nuevo',
+    caveat: 'AFI-30 es una autoevaluación exploratoria, no un instrumento psicométrico validado, una credencial profesional ni una prueba de contratación. Los puntajes reflejan prácticas autorreportadas, no desempeño observado de forma independiente. Usa el resultado como punto de partida para la reflexión; se requieren tareas prácticas y evidencia para sustentar niveles avanzados.',
+    footerLeft: 'AFI-30 · Un marco de evaluación independiente',
+    footerRight: 'Recurso abierto ·',
+    levels: { A1: 'Emergente', A2: 'En desarrollo', B1: 'Operativo', B2: 'Competente', C1: 'Estratégico', C2: 'Avanzado' },
+    resSummary: (lv, label) => `Tu perfil actual autorreportado corresponde a ${lv} — ${label}. El puntaje general es solo una parte del panorama: las seis dimensiones muestran dónde es más sólida tu práctica y dónde puede desarrollarse.`,
+    reading: (hi, max, lo, min) => `Tu dimensión con mayor puntaje es ${hi} (${max}/5), mientras que ${lo} (${min}/5) representa la oportunidad de desarrollo más clara. Toma esta brecha como una hoja de ruta práctica: elige una tarea real en el área de menor puntaje, complétala y guarda evidencia del resultado. Un puntaje general alto no demuestra por sí solo implementación técnica ni desempeño de nivel experto.`,
+    copyText: (lv, label, avg, breakdown) => `AFI-30 — Índice de Fluidez en IA\nMi autoevaluación: ${lv} / ${label} (${avg}/5)\nSeis dimensiones: ${breakdown}\nAutoevaluación exploratoria, no una credencial validada.\n`,
+    anchors: [
+      ['Aún no', 'No puedo hacerlo de forma confiable o no lo he intentado.'],
+      ['Con apoyo', 'Puedo hacerlo ocasionalmente, por lo general con guía o ejemplos.'],
+      ['De forma independiente', 'Puedo hacerlo por mi cuenta en situaciones conocidas.'],
+      ['De forma consistente', 'Lo hago con regularidad y obtengo resultados confiables.'],
+      ['Adapto y enseño', 'Puedo adaptarlo a nuevos contextos, mejorar el método y enseñar a otros.']
+    ],
+    dims: [
+      {
+        name: 'Comunicación y dirección', short: 'COMUNICACIÓN',
+        items: [
+          'Defino la tarea, el resultado deseado y las restricciones antes de pedirle a un sistema de IA que trabaje.',
+          'Proporciono contexto relevante, ejemplos y material fuente en lugar de depender de instrucciones vagas.',
+          'Adapto mis instrucciones cuando el modelo malinterpreta o produce un resultado incompleto.',
+          'Divido solicitudes complejas en pasos más pequeños y guío al modelo a través de ellos.',
+          'Puedo diseñar prompts o patrones de instrucciones reutilizables para tareas recurrentes.'
+        ]
+      },
+      {
+        name: 'Pensamiento crítico y evaluación', short: 'EVALUACIÓN',
+        items: [
+          'Verifico las afirmaciones factuales importantes en lugar de asumir que una respuesta generada por IA es correcta.',
+          'Puedo identificar cuándo una respuesta suena convincente pero carece de evidencia o contiene contradicciones.',
+          'Comparo los resultados de la IA con fuentes confiables, datos o razonamiento independiente cuando la precisión importa.',
+          'Reconozco limitaciones comunes como alucinaciones, información desactualizada y falta de contexto.',
+          'Decido cuándo un resultado de IA es suficientemente bueno para usarse, cuándo necesita revisión y cuándo rechazarlo.'
+        ]
+      },
+      {
+        name: 'Colaboración humano–IA', short: 'COLABORACIÓN',
+        items: [
+          'Uso la IA para ampliar mis propias capacidades en lugar de simplemente aceptar su primera respuesta.',
+          'Sé qué partes de una tarea se benefician de la automatización y cuáles requieren juicio humano.',
+          'Puedo dar retroalimentación que mejora significativamente la siguiente iteración de un resultado asistido por IA.',
+          'Mantengo la responsabilidad humana sobre decisiones que afectan a personas, dinero, seguridad o reputación.',
+          'Puedo explicar cómo un humano y un sistema de IA deben dividir responsabilidades en un flujo de trabajo.'
+        ]
+      },
+      {
+        name: 'Arquitectura y resolución de problemas', short: 'DISEÑO DE PROBLEMAS',
+        items: [
+          'Puedo traducir un problema del mundo real en pasos claros antes de elegir una herramienta de IA.',
+          'Evalúo si la IA es realmente necesaria o si un proceso más simple funcionaría mejor.',
+          'Puedo mapear las entradas, transformaciones, decisiones y salidas de un flujo de trabajo asistido por IA.',
+          'Anticipo puntos de falla y defino cómo una persona puede revisar o corregir el proceso.',
+          'Puedo comparar herramientas o diseños de flujos alternativos frente a costo, riesgo y valor esperado.'
+        ]
+      },
+      {
+        name: 'Comprensión conceptual y estratégica', short: 'ESTRATEGIA',
+        items: [
+          'Puedo explicar la diferencia entre una salida fluida de un modelo de lenguaje y el conocimiento verificado.',
+          'Comprendo que la capacidad, confiabilidad y desempeño de un modelo dependen de la tarea y el contexto.',
+          'Puedo identificar oportunidades significativas para la IA en una organización, más allá de la novedad o publicidad.',
+          'Puedo analizar las implicaciones éticas, de privacidad, derechos de autor y sociales de un caso de uso de IA.',
+          'Puedo conectar la adopción de IA con una estrategia más amplia, resultados medibles y cambio organizacional.'
+        ]
+      },
+      {
+        name: 'Implementación y autonomía', short: 'IMPLEMENTACIÓN',
+        items: [
+          'Puedo seleccionar y utilizar de forma independiente herramientas de IA adecuadas para una tarea específica.',
+          'Puedo convertir una interacción única exitosa en un proceso repetible que otros puedan seguir.',
+          'Puedo trabajar con salidas estructuradas como tablas, formularios, plantillas o datos legibles por máquina.',
+          'Puedo conectar herramientas de IA con otro software o servicios, o especificar claramente qué requiere una integración.',
+          'Puedo probar, documentar, mantener y mejorar un proceso asistido por IA después de su lanzamiento inicial.'
+        ]
+      }
+    ]
+  },
+  en: {
+    brand: 'AFI<span>—</span>30 / FIELD NOTES',
+    tag: 'An exploratory index · 2026',
+    eyebrow: 'A field guide to working with artificial intelligence',
+    heroTitle: 'Fluency is<br>more than<br><em>the prompt.</em>',
+    lead: 'Thirty questions to look beyond tool familiarity. Explore how you direct models, question their answers, collaborate with them, and turn ideas into working systems.',
+    start: 'Take the assessment ↗',
+    about: 'Explore the six dimensions',
+    noteTitle: 'A little reflection, honestly done',
+    noteDesc: 'Answer for what you can do consistently today — not what you plan to learn tomorrow.',
+    minis: [
+      ['01 / LANGUAGE', 'Give models direction, context, constraints, and useful feedback.'],
+      ['02 / JUDGMENT', 'Check claims, recognize uncertainty, and decide what deserves trust.'],
+      ['03 / PARTNERSHIP', 'Combine human judgment with machine capability and keep responsibility clear.'],
+      ['04 / SYSTEMS', 'Translate real problems into useful workflows before choosing a tool.'],
+      ['05 / PERSPECTIVE', 'Think strategically about capability, limits, ethics, and organizational change.'],
+      ['06 / PRACTICE', 'Make a useful process repeatable, measurable, and maintainable.']
+    ],
+    qCounter: (n) => `QUESTION ${String(n).padStart(2, '0')} / 30`,
+    scaleHint: 'Choose the statement that best describes your current, repeatable practice.',
+    prev: '← Previous',
+    next: 'Next question →',
+    viewResults: 'View my results ↗',
+    resEyebrow: 'Your field notes / AFI-30',
+    resTitle: 'Your AI fluency<br><span>profile.</span>',
+    overallLabel: 'Overall index',
+    scoreDesc: 'Average across 30 self-reported responses, on a 1–5 scale.',
+    sixDims: 'Six dimensions',
+    interpTitle: 'What might this tell you?',
+    copy: 'Copy my result ↗',
+    copied: 'Copied ✓',
+    copyFallback: 'Select and copy from print view',
+    print: 'Print / save PDF',
+    restart: 'Start again',
+    caveat: 'AFI-30 is an exploratory self-assessment, not a validated psychometric instrument, professional credential, or hiring test. Scores reflect reported practices, not independently observed performance. Use the result as a starting point for reflection; practical tasks and evidence are needed to substantiate advanced levels.',
+    footerLeft: 'AFI-30 · An independent assessment framework',
+    footerRight: 'Open resource ·',
+    levels: { A1: 'Emerging', A2: 'Developing', B1: 'Operational', B2: 'Confident', C1: 'Strategic', C2: 'Advanced' },
+    resSummary: (lv, label) => `Your current self-reported profile maps to ${lv} — ${label}. The overall score is only part of the picture: the six dimensions show where your practice is strongest and where it can develop.`,
+    reading: (hi, max, lo, min) => `Your highest-scoring dimension is ${hi} (${max}/5), while ${lo} (${min}/5) is the clearest development opportunity. Treat the gap as a practical roadmap: choose one real task in the lower-scoring area, complete it, and keep evidence of the result. A high overall score does not by itself demonstrate technical implementation or expert-level performance.`,
+    copyText: (lv, label, avg, breakdown) => `AFI-30 — AI Fluency Index\nMy self-assessment: ${lv} / ${label} (${avg}/5)\nSix dimensions: ${breakdown}\nExploratory self-assessment, not a validated credential.\n`,
+    anchors: [
+      ['Not yet', 'I cannot do this reliably, or have not tried it.'],
+      ['With support', 'I can do this occasionally, usually with guidance or examples.'],
+      ['Independently', 'I can do this on my own in familiar situations.'],
+      ['Consistently', 'I do this regularly and get dependable results.'],
+      ['Adapt and teach', 'I can adapt this to new contexts, improve the method, and teach others.']
+    ],
+    dims: [
+      {
+        name: 'Communication & direction', short: 'COMMUNICATION',
+        items: [
+          'I define the task, desired outcome, and constraints before asking an AI system to work.',
+          'I provide relevant context, examples, and source material instead of relying on vague prompts.',
+          'I adapt my instructions when the model misunderstands or produces an incomplete result.',
+          'I break complex requests into smaller steps and guide the model through them.',
+          'I can design reusable prompts or instruction patterns for recurring tasks.'
+        ]
+      },
+      {
+        name: 'Critical thinking & evaluation', short: 'EVALUATION',
+        items: [
+          'I check important factual claims instead of assuming an AI-generated answer is correct.',
+          'I can identify when an answer sounds convincing but lacks evidence or contains contradictions.',
+          'I compare AI outputs with reliable sources, data, or independent reasoning when accuracy matters.',
+          'I recognize common limitations such as hallucinations, outdated information, and missing context.',
+          'I decide when an AI output is good enough to use, when it needs revision, and when to reject it.'
+        ]
+      },
+      {
+        name: 'Human–AI collaboration', short: 'COLLABORATION',
+        items: [
+          'I use AI to extend my own capabilities rather than simply accept its first response.',
+          'I know which parts of a task benefit from automation and which require human judgment.',
+          'I can give feedback that meaningfully improves the next iteration of an AI-assisted result.',
+          'I preserve human responsibility for decisions that affect people, money, safety, or reputation.',
+          'I can explain how a human and an AI system should divide responsibilities in a workflow.'
+        ]
+      },
+      {
+        name: 'Architecture & problem-solving', short: 'PROBLEM DESIGN',
+        items: [
+          'I can translate a real-world problem into clear steps before choosing an AI tool.',
+          'I assess whether AI is actually needed or whether a simpler process would work better.',
+          'I can map the inputs, transformations, decisions, and outputs of an AI-assisted workflow.',
+          'I anticipate failure points and define how a person can review or correct the process.',
+          'I can compare alternative tools or workflow designs against cost, risk, and expected value.'
+        ]
+      },
+      {
+        name: 'Conceptual & strategic understanding', short: 'STRATEGY',
+        items: [
+          'I can explain the difference between a language model\'s fluent output and verified knowledge.',
+          'I understand that model capability, reliability, and performance depend on task and context.',
+          'I can identify meaningful opportunities for AI in an organization, beyond novelty or publicity.',
+          'I can discuss the ethical, privacy, copyright, and social implications of an AI use case.',
+          'I can connect AI adoption to a broader strategy, measurable outcomes, and organizational change.'
+        ]
+      },
+      {
+        name: 'Implementation & autonomy', short: 'IMPLEMENTATION',
+        items: [
+          'I can independently select and use AI tools suited to a specific task.',
+          'I can turn a successful one-off interaction into a repeatable process others can follow.',
+          'I can work with structured outputs such as tables, forms, templates, or machine-readable data.',
+          'I can connect AI tools with other software or services, or clearly specify what an integration requires.',
+          'I can test, document, maintain, and improve an AI-assisted process after its initial launch.'
+        ]
+      }
+    ]
+  }
+};
+
+let lang = 'es';
+let answers = Array(30).fill(0);
+let index = 0;
+const $ = id => document.getElementById(id);
+
+function getAllItems() {
+  return i18n[lang].dims.flatMap((d, di) => d.items.map((q, qi) => ({ q, di, qi })));
+}
+
+function levelCode(s) {
+  if (s < 1.8) return 'A1';
+  if (s < 2.5) return 'A2';
+  if (s < 3.25) return 'B1';
+  if (s < 4) return 'B2';
+  if (s < 4.65) return 'C1';
+  return 'C2';
+}
+
+function applyLanguage() {
+  const t = i18n[lang];
+  document.documentElement.lang = lang;
+  $('btn-es').classList.toggle('active', lang === 'es');
+  $('btn-en').classList.toggle('active', lang === 'en');
+
+  $('ui-brand').innerHTML = t.brand;
+  $('ui-tag').textContent = t.tag;
+  $('ui-eyebrow').textContent = t.eyebrow;
+  $('ui-hero-title').innerHTML = t.heroTitle;
+  $('ui-lead').textContent = t.lead;
+  $('start').textContent = t.start;
+  $('about').textContent = t.about;
+  $('ui-note-title').textContent = t.noteTitle;
+  $('ui-note-desc').textContent = t.noteDesc;
+
+  $('intro-grid').innerHTML = t.minis
+    .map(m => `<div class="mini"><b>${m[0]}</b><span>${m[1]}</span></div>`)
+    .join('');
+
+  $('ui-scale-hint').textContent = t.scaleHint;
+  $('prev').textContent = t.prev;
+  $('ui-res-eyebrow').textContent = t.resEyebrow;
+  $('result-title').innerHTML = t.resTitle;
+  $('ui-overall-label').textContent = t.overallLabel;
+  $('ui-score-desc').textContent = t.scoreDesc;
+  $('ui-six-dims').textContent = t.sixDims;
+  $('ui-interp-title').textContent = t.interpTitle;
+  $('copy').textContent = t.copy;
+  $('print').textContent = t.print;
+  $('restart').textContent = t.restart;
+  $('ui-caveat').textContent = t.caveat;
+  $('ui-footer-left').textContent = t.footerLeft;
+  $('ui-footer-right').textContent = t.footerRight;
+
+  if ($('quiz').classList.contains('active')) render();
+  if ($('result').classList.contains('active')) renderResults();
+}
+
+function start() {
+  $('hero').style.display = 'none';
+  $('intro-grid').style.display = 'none';
+  $('quiz').classList.add('active');
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function render() {
+  const t = i18n[lang];
+  const all = getAllItems();
+  const item = all[index];
+  const d = t.dims[item.di];
+
+  $('counter').textContent = t.qCounter(index + 1);
+  $('dimension').textContent = d.short;
+  $('question').textContent = item.q;
+  $('progressbar').style.width = `${((index + 1) / 30) * 100}%`;
+  $('answers').innerHTML = '';
+
+  t.anchors.forEach((a, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'answer' + (answers[index] === i + 1 ? ' selected' : '');
+    b.setAttribute('aria-pressed', answers[index] === i + 1);
+    b.innerHTML = `<span class="num">${i + 1}</span><span><strong>${a[0]}</strong><small>${a[1]}</small></span>`;
+    b.onclick = () => {
+      answers[index] = i + 1;
+      render();
+    };
+    $('answers').appendChild(b);
+  });
+
+  $('prev').disabled = index === 0;
+  $('next').disabled = !answers[index];
+  $('next').textContent = index === 29 ? t.viewResults : t.next;
+}
+
+function renderResults() {
+  const t = i18n[lang];
+  const avg = answers.reduce((a, b) => a + b, 0) / 30;
+  const lv = levelCode(avg);
+  const label = t.levels[lv];
+
+  $('score').textContent = avg.toFixed(2);
+  $('level').textContent = `${lv} / ${label}`;
+  $('result-summary').textContent = t.resSummary(lv, label);
+
+  const means = t.dims.map((d, i) => answers.slice(i * 5, i * 5 + 5).reduce((a, b) => a + b, 0) / 5);
+  $('bars').innerHTML = t.dims
+    .map((d, i) => `<div class="bar-row"><div class="bar-label"><span>${d.name}</span><span>${means[i].toFixed(1)} / 5</span></div><div class="bar"><i style="width:${(means[i] / 5) * 100}%"></i></div></div>`)
+    .join('');
+
+  const min = Math.min(...means);
+  const max = Math.max(...means);
+  const hi = t.dims[means.indexOf(max)].name;
+  const lo = t.dims[means.indexOf(min)].name;
+  $('reading').textContent = t.reading(hi, max.toFixed(1), lo, min.toFixed(1));
+}
+
+function finish() {
+  $('quiz').classList.remove('active');
+  $('result').classList.add('active');
+  renderResults();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('btn-es').onclick = () => { lang = 'es'; applyLanguage(); };
+$('btn-en').onclick = () => { lang = 'en'; applyLanguage(); };
+$('start').onclick = start;
+$('about').onclick = () => $('intro-grid').scrollIntoView({ behavior: 'smooth' });
+$('prev').onclick = () => { if (index > 0) { index--; render(); } };
+$('next').onclick = () => {
+  if (!answers[index]) return;
+  if (index < 29) { index++; render(); } else finish();
+};
+$('restart').onclick = () => {
+  answers = Array(30).fill(0);
+  index = 0;
+  $('result').classList.remove('active');
+  $('hero').style.display = 'grid';
+  $('intro-grid').style.display = 'grid';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+$('print').onclick = () => window.print();
+$('copy').onclick = async () => {
+  const t = i18n[lang];
+  const avg = answers.reduce((a, b) => a + b, 0) / 30;
+  const lv = levelCode(avg);
+  const label = t.levels[lv];
+  const breakdown = t.dims
+    .map((d, i) => `${d.name}: ${(answers.slice(i * 5, i * 5 + 5).reduce((a, b) => a + b, 0) / 5).toFixed(1)}/5`)
+    .join(' | ');
+  const text = t.copyText(lv, label, avg.toFixed(2), breakdown);
+
+  try {
+    await navigator.clipboard.writeText(text);
+    $('copy').textContent = t.copied;
+    setTimeout(() => { $('copy').textContent = t.copy; }, 2200);
+  } catch (e) {
+    $('copy').textContent = t.copyFallback;
+  }
+};
+
+// Atajos de teclado (1-5 para responder, Enter para avanzar)
+document.addEventListener('keydown', (e) => {
+  if (!$('quiz').classList.contains('active')) return;
+  if (['1', '2', '3', '4', '5'].includes(e.key)) {
+    answers[index] = Number(e.key);
+    render();
+  } else if (e.key === 'Enter' && answers[index]) {
+    e.preventDefault();
+    $('next').click();
+  }
+});
+
+// Inicializar en español
+applyLanguage();
+</script>
+</body>
+</html>
